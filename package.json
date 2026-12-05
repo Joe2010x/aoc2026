@@ -1,0 +1,25 @@
+{
+  "name": "aoc2026",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Advent of Code 2026 solutions + a GitHub Pages star tracker",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Joe2010x/aoc2026.git"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "day": "node scripts/day.ts",
+    "new": "node scripts/new-day.ts",
+    "test": "node --test solutions/*/*.test.ts",
+    "progress": "node scripts/build-progress.ts",
+    "typecheck": "npm --prefix web run typecheck",
+    "web:install": "npm --prefix web install",
+    "web:dev": "npm run progress && npm --prefix web run dev",
+    "web:build": "npm run progress && npm --prefix web run build",
+    "build": "npm run web:build"
+  }
+}

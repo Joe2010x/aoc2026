@@ -1,0 +1,13 @@
+# dependencies / build output
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Advent of Code asks that personal puzzle inputs are not republished,
+# so only the example inputs are committed.
+solutions/*/input.txt
+solutions/*/input.personal.txt
+
+# generated dashboard data - rebuilt by `npm run progress` (and by CI on every deploy)
+web/public/progress.json

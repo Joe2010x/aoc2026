@@ -1,0 +1,263 @@
+:root {
+  --bg: #07120f;
+  --bg-soft: #0d1f1a;
+  --card: #102a23;
+  --line: #1d3d34;
+  --text: #e8f5ef;
+  --muted: #7fa398;
+  --green: #2fbf71;
+  --gold: #ffd34d;
+  --red: #e5484d;
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(47, 191, 113, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(229, 72, 77, 0.14), transparent 55%),
+    var(--bg);
+  color: var(--text);
+}
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 56px 20px 72px;
+}
+
+/* ---------- hero ---------- */
+.hero__eyebrow {
+  margin: 0 0 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: clamp(48px, 9vw, 88px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--gold);
+}
+
+.hero__slash {
+  color: var(--line);
+  margin: 0 6px;
+}
+
+.hero__max {
+  color: var(--muted);
+}
+
+.hero__unit {
+  margin-left: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bar {
+  margin: 22px 0 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  transition: width 400ms ease;
+}
+
+.hero__note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- filters ---------- */
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 20px;
+}
+
+.filter {
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.filter:hover {
+  color: var(--text);
+  border-color: var(--green);
+}
+
+.filter--active {
+  color: var(--bg);
+  background: var(--green);
+  border-color: var(--green);
+}
+
+/* ---------- grid ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--green);
+}
+
+.card--complete {
+  border-color: rgba(47, 191, 113, 0.65);
+  box-shadow: 0 0 0 1px rgba(47, 191, 113, 0.25) inset;
+}
+
+.card--half {
+  border-color: rgba(255, 211, 77, 0.45);
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card__day {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.card--complete .card__day,
+.card--half .card__day {
+  color: var(--text);
+}
+
+.card__stars {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.star {
+  width: 18px;
+  height: 18px;
+  fill: transparent;
+  stroke: var(--line);
+  stroke-width: 1.6;
+}
+
+.star--filled {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+
+.card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.badge--ok {
+  color: var(--green);
+  border-color: rgba(47, 191, 113, 0.45);
+}
+
+.card__links {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  font-size: 12px;
+}
+
+.card__links a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.card__links a:hover {
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- footer ---------- */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: space-between;
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.foot a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.foot a:hover {
+  color: var(--green);
+}
