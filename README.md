@@ -87,3 +87,17 @@ editing of the site is ever needed.
 
 - Node 26 (`nvm use` reads `.nvmrc`)
 - no `npm install` needed at the repo root; `npm run web:install` for the dashboard
+
+## Editor setup
+
+`.vscode/settings.json` is committed and turns on **auto save** (`afterDelay`, 1s), LF
+line endings and trims trailing whitespace on save. The same auto save is enabled in the
+VS Code user settings, so it applies to every project.
+
+`tsconfig.json` at the root is type-check only (`noEmit`) and reuses the TypeScript that
+already lives in `web/node_modules`, which keeps `lib/`, `scripts/` and `solutions/`
+squiggle-free in the editor without adding a single root dependency:
+
+```bash
+npm run typecheck     # root solutions + dashboard
+```

@@ -1,0 +1,19 @@
+{
+  // Type checking only - nothing is emitted, Node runs the .ts files directly.
+  // `web/node_modules` ships TypeScript + @types/node, so the repo itself needs
+  // no root-level dependencies.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "typeRoots": ["./web/node_modules/@types"],
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["lib/**/*.ts", "scripts/**/*.ts", "solutions/**/*.ts"]
+}

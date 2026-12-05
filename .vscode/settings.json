@@ -1,0 +1,24 @@
+{
+  // save ~1s after you stop typing (change to "onFocusChange" if you prefer)
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+
+  // the dashboard ships its own TypeScript; use it instead of VS Code's bundled one
+  "typescript.tsdk": "web/node_modules/typescript/lib",
+
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "web/public/progress.json": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/dist/**": true
+  }
+}

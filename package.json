@@ -16,7 +16,7 @@
     "new": "node scripts/new-day.ts",
     "test": "node --test solutions/*/*.test.ts",
     "progress": "node scripts/build-progress.ts",
-    "typecheck": "npm --prefix web run typecheck",
+    "typecheck": "web/node_modules/.bin/tsc --noEmit -p tsconfig.json && npm --prefix web run typecheck",
     "web:install": "npm --prefix web install",
     "web:dev": "npm run progress && npm --prefix web run dev",
     "web:build": "npm run progress && npm --prefix web run build",
