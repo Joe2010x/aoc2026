@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { applyButton, parseButtons, part1, reachable } from "./solution.ts";
+import { applyButton, parseButtons, part1, part2, reachable, reachableAll } from "./solution.ts";
 
 const example = readFileSync(join(import.meta.dirname, "input.example.txt"), "utf8");
 
@@ -72,3 +72,24 @@ test("three presses of a single 9 reach 0, 9, 99 and 999", () => {
 test("unknown buttons are rejected", () => {
   assert.throws(() => parseButtons("[nope]"), /unknown microwave button/);
 });
+
+test("part 2 of the example microwave is 35332647", () => {
+  assert.equal(part2(example), 35332647);
+});
+
+test("part 2 keeps pressing until the four-digit screen is exhausted", () => {
+  // A single 9 button: 0 -> 9 -> 99 -> 999 -> 9999, then appending would overflow.
+  assert.deepEqual([...reachableAll(parseButtons("9"))].sort((a, b) => a - b), [0, 9, 99, 999, 9999]);
+  assert.equal(part2("9"), 0 + 9 + 99 + 999 + 9999);
+});
+
+test("part 2 never records a value wider than four digits", () => {
+  const values = [...reachableAll(parseButtons(example))];
+  assert.ok(values.length > 0);
+  for (const value of values) assert.ok(value >= 0 && value <= 9999, String(value));
+});
+
+test("part 2 with no buttons is just zero", () => {
+  assert.equal(part2(""), 0);
+});
+

@@ -100,7 +100,37 @@ export function part1(input: string): number {
   return sum([...reachable(parseButtons(input))]);
 }
 
-/** Part 2 is unlocked as soon as part 1 is solved on adventofcode.com. */
-export function part2(_input: string): number {
-  throw new Error("part 2 is still locked");
+/** The biggest value a four-digit screen can show. */
+export const MAX_DISPLAY = 9999;
+
+/**
+ * Every distinct value reachable from `0` with any number of presses.
+ *
+ * The screen only shows four digits, so any press that would push the value past
+ * `MAX_DISPLAY` does nothing (the value stays where it is). That caps the state
+ * space at 0..9999, so a plain breadth-first search to a fixed point finds every
+ * reachable number — there is no need to bound the number of presses.
+ */
+export function reachableAll(buttons: Button[], maxDisplay = MAX_DISPLAY): Set<number> {
+  const seen = new Set<number>([0]);
+  const queue: number[] = [0];
+
+  for (let head = 0; head < queue.length; head += 1) {
+    const value = queue[head];
+    for (const button of buttons) {
+      const produced = applyButton(button, value);
+      // Over-long results (or anything impossible) leave the screen unchanged.
+      if (produced < 0 || produced > maxDisplay) continue;
+      if (seen.has(produced)) continue;
+      seen.add(produced);
+      queue.push(produced);
+    }
+  }
+
+  return seen;
+}
+
+/** Part 2: sum of every value reachable in any number of button presses. */
+export function part2(input: string): number {
+  return sum([...reachableAll(parseButtons(input))]);
 }
