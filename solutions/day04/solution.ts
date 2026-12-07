@@ -70,7 +70,12 @@ export function part1(input: string): number {
   return total;
 }
 
-/** Part 2 is unlocked as soon as part 1 is solved on adventofcode.com. */
-export function part2(_input: string): number {
-  throw new Error("part 2 is still locked");
+/** Join every line of the document into the single giant barcode it describes. */
+export function concatenateBarcode(input: string): string {
+  return normalize(input).replace(/\s+/g, "");
+}
+
+/** Part 2: fewest instructions for the single giant barcode (all whitespace removed). */
+export function part2(input: string): number {
+  return minInstructions(concatenateBarcode(input));
 }

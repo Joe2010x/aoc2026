@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { minInstructions, parseBarcodes, part1 } from "./solution.ts";
+import { concatenateBarcode, minInstructions, parseBarcodes, part1, part2 } from "./solution.ts";
 
 const example = readFileSync(join(import.meta.dirname, "input.example.txt"), "utf8");
 
@@ -49,3 +49,39 @@ test("empty barcodes and unknown colors are rejected", () => {
   assert.throws(() => minInstructions(""), /empty barcode/);
   assert.throws(() => minInstructions("rgx"), /unknown barcode color/);
 });
+
+const part2Example = [
+  "rro??",
+  "?g",
+  "?g???",
+  "??r?????",
+  "??g?",
+  "??",
+  "yy?v?o",
+  "???v",
+  "b?g??",
+  "?y??v?or",
+  "????r?o",
+  "??",
+  "?????",
+  "?r??v?r",
+].join("\n");
+
+test("part 2 strips all whitespace into a single barcode", () => {
+  assert.equal(concatenateBarcode("rg\nb\t?r v\r\n"), "rgb?rv");
+});
+
+test("part 2 of the example document is 16", () => {
+  assert.equal(part2(part2Example), 16);
+});
+
+test("part 2 concatenates across lines into one periodic barcode", () => {
+  assert.equal(part2("r\ng\nb\nr\ng\nb"), 3);
+});
+
+test("part 2 agrees with the minimal period of the joined barcode", () => {
+  const barcode = concatenateBarcode(part2Example);
+  assert.equal(part2(part2Example), minInstructions(barcode));
+  assert.equal("rrovbrgogryybvro".length, 16);
+});
+
