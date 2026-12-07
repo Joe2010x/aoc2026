@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { countSquares, isTree, parseGrid, part1 } from "./solution.ts";
+import { countRotatedSquares, countSquares, isTree, parseGrid, part1, part2 } from "./solution.ts";
 
 const example = readFileSync(join(import.meta.dirname, "input.example.txt"), "utf8");
 
@@ -88,3 +88,59 @@ test("the fast counter agrees with the brute-force reference", () => {
     assert.equal(countSquares(grid), countSquaresBrute(grid), grid.join("|"));
   }
 });
+
+test("part 2 of the example map (a 5x5 forest) is 50", () => {
+  assert.equal(part2(example), 50);
+});
+
+test("part 2 counts the three documented single-square maps", () => {
+  const bigAxis = ["#...#", ".....", ".....", ".....", "#...#"];
+  const tilted = [".#...", "....#", ".....", "#....", "...#."];
+  const diamond = ["..#..", ".....", "#...#", ".....", "..#.."];
+  assert.equal(countRotatedSquares(bigAxis), 1);
+  assert.equal(countRotatedSquares(tilted), 1);
+  assert.equal(countRotatedSquares(diamond), 1);
+});
+
+test("part 2 counts the documented six-square map", () => {
+  const grid = ["#..#..#", ".......", ".......", "#..#..#", ".......", ".......", "#..#..#"];
+  assert.equal(countRotatedSquares(grid), 6);
+});
+
+test("part 2 counts the documented five-square map", () => {
+  const grid = ["#.###", ".##.#", "##.##", ".#.#.", ".##.#"];
+  assert.equal(countRotatedSquares(grid), 5);
+});
+
+test("part 2 of a full 7x7 forest is 196", () => {
+  const grid = Array.from({ length: 7 }, () => "#######");
+  assert.equal(countRotatedSquares(grid), 196);
+});
+
+test("a full n x n forest matches the closed form n^2(n^2-1)/12", () => {
+  for (let n = 1; n <= 7; n += 1) {
+    const grid = Array.from({ length: n }, () => "#".repeat(n));
+    assert.equal(countRotatedSquares(grid), (n * n * (n * n - 1)) / 12, `n=${n}`);
+  }
+});
+
+test("rotated counting includes the axis-aligned squares, so part 2 >= part 1", () => {
+  const grids = [
+    ["#...#", ".....", ".....", ".....", "#...#"],
+    ["#.###", ".##.#", "##.##", ".#.#.", ".##.#"],
+    ["#####", "#####", "#####", "#####", "#####"],
+  ];
+  for (const grid of grids) {
+    assert.ok(countRotatedSquares(grid) >= countSquares(grid), grid.join("|"));
+  }
+});
+
+test("a lone tree or empty map has no squares in part 2", () => {
+  assert.equal(countRotatedSquares(["#"]), 0);
+  assert.equal(countRotatedSquares([]), 0);
+});
+
+test("part 2 tolerates CRLF and trailing blank lines", () => {
+  assert.equal(part2("#####\r\n#####\r\n#####\r\n#####\r\n#####\r\n\r\n"), 50);
+});
+
