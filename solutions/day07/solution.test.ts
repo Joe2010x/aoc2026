@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { parseInstructions, part1, solveLocations } from "./solution.ts";
+import { parseInstructions, part1, part2, solveLocations } from "./solution.ts";
 
 const example = readFileSync(join(import.meta.dirname, "input.example.txt"), "utf8");
 
@@ -56,4 +56,17 @@ test("negative coordinates are parsed and formatted correctly", () => {
 test("a missing SHOVEL or malformed line is reported", () => {
   assert.throws(() => part1("A is at 0,0"), /could not determine the location of SHOVEL/);
   assert.throws(() => parseInstructions("A is somewhere"), /cannot parse location instruction/);
+});
+
+test("part 2 resolves a location stuck in a cyclic between that greedy propagation cannot", () => {
+  // X = C and C = X, M = midpoint(X, C), X = midpoint(B, M): the greedy pass has
+  // no 1-of-2 or 2-of-3 trigger, so it stalls, but the system is solvable.
+  const cyclic = "A is at 0,0\nB is 20,0 from A\nX is 0,0 from C\nC is 0,0 from X\nM is between X and C\nX is between B and M";
+  assert.equal(solveLocations(parseInstructions(cyclic)).has("X"), false);
+  // Solving the equations gives X = B = (20, 0).
+  assert.equal(part2(cyclic), "20,0");
+});
+
+test("part 2 reports a contradictory instruction set", () => {
+  assert.throws(() => part2("A is at 0,0\nA is at 1,1"), /contradictory/);
 });

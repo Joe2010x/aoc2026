@@ -138,12 +138,139 @@ export function coordOf(known: Map<string, Coord>, name: string): string {
   return `${coord.x},${coord.y}`;
 }
 
+/**
+ * Solve the location instructions as a linear system, returning every coordinate
+ * that is uniquely determined.
+ *
+ * Greedy propagation (`solveLocations`) can stall on a cyclic "between" even when
+ * the instructions fully determine the layout (a location waiting for two
+ * endpoints that each wait on it). Day 7 part 2 needs the X, which sits inside
+ * such a cycle, so we solve the equations directly instead. Each instruction is
+ * a linear equation in a location's (x, y):
+ *
+ *   - "A is at c"          -> A = c
+ *   - "A is d from B"      -> A = B + d
+ *   - "A is between B and C" -> 2A = B + C
+ */
+export function solveLinearSystem(input: string): Map<string, Coord> {
+  const instructions = parseInstructions(input);
+
+  const names = new Set<string>();
+  for (const i of instructions) {
+    names.add(i.name);
+    if (i.kind === "offset") {
+      names.add(i.base);
+    } else if (i.kind === "between") {
+      names.add(i.a);
+      names.add(i.b);
+    }
+  }
+  const index = new Map<string, number>();
+  let varCount = 0;
+  for (const name of names) index.set(name, varCount++);
+  const columns = varCount;
+  const rows = instructions.length;
+
+  // Augmented matrix: coefficients in columns 0..columns-1, the x and y
+  // constants in the last two columns. The coefficient part is shared by the x
+  // and y systems, so one elimination solves both.
+  const width = columns + 2;
+  const A: number[][] = [];
+  for (const i of instructions) {
+    const row = new Array<number>(width).fill(0);
+    if (i.kind === "absolute") {
+      row[index.get(i.name) as number] = 1;
+      row[columns] = i.at.x;
+      row[columns + 1] = i.at.y;
+    } else if (i.kind === "offset") {
+      row[index.get(i.name) as number] = 1;
+      row[index.get(i.base) as number] -= 1;
+      row[columns] = i.delta.x;
+      row[columns + 1] = i.delta.y;
+    } else {
+      row[index.get(i.name) as number] = 2;
+      row[index.get(i.a) as number] -= 1;
+      row[index.get(i.b) as number] -= 1;
+    }
+    A.push(row);
+  }
+
+  // Gaussian elimination with partial pivoting, tracking the pivot row per column.
+  const pivotOfColumn = new Array<number>(columns).fill(-1);
+  let rank = 0;
+  for (let col = 0; col < columns; col += 1) {
+    let pivot = -1;
+    for (let r = rank; r < rows; r += 1) {
+      if (Math.abs(A[r][col]) > 1e-9) {
+        pivot = r;
+        break;
+      }
+    }
+    if (pivot === -1) continue;
+    [A[rank], A[pivot]] = [A[pivot], A[rank]];
+
+    const factor = A[rank][col];
+    for (let c = col; c < width; c += 1) A[rank][c] /= factor;
+    for (let r = 0; r < rows; r += 1) {
+      if (r === rank) continue;
+      const multiple = A[r][col];
+      if (Math.abs(multiple) < 1e-12) continue;
+      for (let c = col; c < width; c += 1) A[r][c] -= multiple * A[rank][c];
+    }
+    pivotOfColumn[col] = rank;
+    rank += 1;
+  }
+
+  // Reject contradictory instructions (a zero row with a nonzero constant).
+  for (let r = rank; r < rows; r += 1) {
+    let allZero = true;
+    for (let c = 0; c < columns; c += 1) {
+      if (Math.abs(A[r][c]) > 1e-12) {
+        allZero = false;
+        break;
+      }
+    }
+    if (allZero && (Math.abs(A[r][columns]) > 1e-9 || Math.abs(A[r][columns + 1]) > 1e-9)) {
+      throw new Error("location instructions are contradictory");
+    }
+  }
+
+  // Back-substitute the pivoted values (highest column first).
+  const valueX = new Array<number>(columns).fill(NaN);
+  const valueY = new Array<number>(columns).fill(NaN);
+  for (let col = columns - 1; col >= 0; col -= 1) {
+    const r = pivotOfColumn[col];
+    if (r === -1) continue;
+    let x = A[r][columns];
+    let y = A[r][columns + 1];
+    for (let c = col + 1; c < columns; c += 1) {
+      const coef = A[r][c];
+      if (coef !== 0) {
+        x -= coef * valueX[c];
+        y -= coef * valueY[c];
+      }
+    }
+    valueX[col] = x;
+    valueY[col] = y;
+  }
+
+  const result = new Map<string, Coord>();
+  for (const [name, i] of index) {
+    const x = valueX[i];
+    const y = valueY[i];
+    if (Number.isFinite(x) && Number.isFinite(y)) {
+      result.set(name, { x, y });
+    }
+  }
+  return result;
+}
+
 /** Part 1: the coordinates of the SHOVEL, formatted like `x,y`. */
 export function part1(input: string): string {
   return coordOf(solveLocations(parseInstructions(input)), "SHOVEL");
 }
 
-/** Part 2 is unlocked as soon as part 1 is solved on adventofcode.com. */
-export function part2(_input: string): string {
-  throw new Error("part 2 is still locked");
+/** Part 2: the coordinates of the X (the quantum-uncertainty barrel is buried there). */
+export function part2(input: string): string {
+  return coordOf(solveLinearSystem(input), "X");
 }
