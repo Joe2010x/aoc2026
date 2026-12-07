@@ -4,14 +4,14 @@
   "url": "https://adventofcode.com/2026/day/3",
   "parts": {
     "1": {
-      "solved": false,
-      "answer": null,
-      "at": null
+      "solved": true,
+      "answer": "413",
+      "at": "2026-12-07T21:55:41.793Z"
     },
     "2": {
-      "solved": false,
-      "answer": null,
-      "at": null
+      "solved": true,
+      "answer": "2467",
+      "at": "2026-12-07T21:55:41.793Z"
     }
   }
 }
