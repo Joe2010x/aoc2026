@@ -361,12 +361,13 @@ export function shortestPath(input: string, expansions = RECURSIVE_EXPANSIONS): 
   return answer;
 }
 
-/** Part 1: the fewest steps across the workshop after eight recursive expansions. */
+/**
+ * Part 1: the fewest steps across the workshop after eight recursive expansions.
+ *
+ * Day 12 is the final puzzle of the 2026 calendar and has no second part: the
+ * site awards the day's second star once this one is solved and every day is
+ * complete (recorded as `bonusStars` in `meta.json`).
+ */
 export function part1(input: string): number {
   return shortestPath(input);
-}
-
-/** Part 2 is unlocked as soon as part 1 is solved on adventofcode.com. */
-export function part2(_input: string): number {
-  throw new Error("part 2 is still locked");
 }

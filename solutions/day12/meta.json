@@ -2,6 +2,7 @@
   "day": 12,
   "title": "Unfathomable Workshop",
   "url": "https://adventofcode.com/2026/day/12",
+  "bonusStars": 1,
   "parts": {
     "1": {
       "solved": true,
