@@ -14,6 +14,7 @@ export interface DayProgress {
   hasSolution: boolean;
   hasInput: boolean;
   stars: number;
+  bonusStars: number;
   parts: Record<string, PartProgress>;
 }
 

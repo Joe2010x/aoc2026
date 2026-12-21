@@ -3,8 +3,8 @@
 My solutions for [Advent of Code 2026](https://adventofcode.com/2026), one day at a time,
 plus a static star tracker published to GitHub Pages.
 
-**Goal: 24 stars — 12 days × 2 parts.** (The 2026 calendar is a twelve-day event,
-worth 24 stars in total.)
+**Goal: 24 stars — 12 days.** (The 2026 calendar is a twelve-day event: days 1–11 have
+two parts each, and day 12 has a single part whose completion awards the final star.)
 
 | what | where |
 | --- | --- |
@@ -71,6 +71,11 @@ npm run web:dev              # local dashboard at http://localhost:5173
 }
 ```
 
+A day's meta may also carry `"bonusStars": 1` for a star the site awards outside the
+regular parts. Day 12 uses it for the extra star that arrives once the whole calendar is
+complete: its single part is solved, but the day still counts as two stars (capped there
+by `scripts/build-progress.ts`).
+
 `node scripts/build-progress.ts` scans the day folders and writes
 `web/public/progress.json`, which the React app fetches at runtime. Stars, the progress
 bar, "code ✓ / input ✓" badges and the per-day links all come from that file — no manual
@@ -79,7 +84,8 @@ editing of the site is ever needed.
 ## Repo conventions
 
 - One folder per day: `solutions/dayNN/{solution.ts, solution.test.ts, input.example.txt, meta.json}`.
-- Every solution exports `meta`, `part1(input)` and `part2(input)`.
+- Every solution exports `meta` and `part1(input)`, plus `part2(input)` when the day has
+  a second part (day 12 does not).
 - Commit the puzzle **sample**, never your personal `input.txt` (AoC asks that inputs are
   not republished — it is in `.gitignore`).
 - Keep `node:` built-ins only; add a dependency only if a day genuinely needs one.

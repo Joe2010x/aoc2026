@@ -27,6 +27,8 @@ interface DayMeta {
   day: number;
   title: string;
   url: string;
+  /** Extra stars awarded beyond the solved parts, e.g. day 12's completion star. */
+  bonusStars?: number;
   parts: Record<string, PartProgress>;
 }
 
@@ -40,6 +42,7 @@ interface DayProgress {
   hasSolution: boolean;
   hasInput: boolean;
   stars: number;
+  bonusStars: number;
   parts: Record<string, PartProgress>;
 }
 
@@ -88,7 +91,12 @@ for (let day = 1; day <= LAST_DAY; day += 1) {
     "1": { ...emptyPart(), ...(meta.parts?.["1"] ?? {}) },
     "2": { ...emptyPart(), ...(meta.parts?.["2"] ?? {}) },
   };
-  const stars = Object.values(parts).filter((part) => part.solved).length;
+  const solvedParts = Object.values(parts).filter((part) => part.solved).length;
+  const bonusStars = meta.bonusStars ?? 0;
+  // A day is worth at most two stars on adventofcode.com; day 12 has a single
+  // part, but the site adds its second star via `bonusStars` once all days are
+  // finished.
+  const stars = Math.min(2, solvedParts + bonusStars);
 
   days.push({
     day,
@@ -102,6 +110,7 @@ for (let day = 1; day <= LAST_DAY; day += 1) {
     hasSolution,
     hasInput,
     stars,
+    bonusStars,
     parts,
   });
 }

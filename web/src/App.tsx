@@ -69,6 +69,14 @@ function DayCard({ day }: { day: DayProgress }) {
           <span className="badge">no code</span>
         )}
         {day.hasInput ? <span className="badge badge--ok">input ✓</span> : <span className="badge">no input</span>}
+        {day.bonusStars > 0 ? (
+          <span
+            className="badge badge--ok"
+            title="Extra star awarded by adventofcode.com for completing the whole calendar"
+          >
+            completion ★
+          </span>
+        ) : null}
       </div>
 
       <footer className="card__links">
