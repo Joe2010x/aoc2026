@@ -120,6 +120,22 @@ export function extend(seed: string, steps: number): string {
 }
 
 /**
+ * Largest step `n >= 1` whose appended block starts at or before `position`, i.e.
+ * the largest `n` with `seedLength + n(n-1)/2 <= position` (0 when the position is
+ * still inside the seed). The estimate comes from the quadratic formula and is then
+ * corrected with exact integer comparisons, because floating point sqrt can be off
+ * by one near 10^14.
+ */
+function lastStepTouching(seedLength: number, position: number): number {
+  if (position < seedLength) return 0;
+  const grown = position - seedLength;
+  let step = Math.floor((1 + Math.sqrt(1 + 8 * grown)) / 2);
+  while (step > 1 && (step * (step - 1)) / 2 > grown) step -= 1;
+  while (((step + 1) * step) / 2 <= grown) step += 1;
+  return step;
+}
+
+/**
  * One letter of the extended word, by 0-based index, without ever building the word.
  *
  * Step N leaves the previous word untouched and appends the reverse of the slice
@@ -130,8 +146,11 @@ export function extend(seed: string, steps: number): string {
  *   - if it sits in the appended block at offset `j`, the block is the copied
  *     slice in reverse, so it is letter `2N - 2 - j` of the previous word.
  *
- * Each step removes one extension, so a password start in the billions costs
- * only O(sqrt(start)) cheap iterations per letter instead of a giant string.
+ * Steps whose appended block lies completely after the index cannot move it, so
+ * whole runs of them are skipped in a single jump: the next reflection happens at
+ * the largest N with `length(N-1) <= index`. A reflection pulls the index from
+ * O(N^2) down to O(N), so even the 10^14-letter word of part 2 needs only a few
+ * jumps per letter instead of a giant string or millions of iterations.
  */
 export function letterAt(seed: string, steps: number, index: number): string {
   requireExtendable(seed.length, steps);
@@ -147,17 +166,14 @@ export function letterAt(seed: string, steps: number, index: number): string {
   let step = steps;
   let position = index;
   while (step > 0) {
-    const previousLength = wordLength(seed.length, step - 1);
-    if (position < previousLength) {
-      step -= 1;
-      continue;
-    }
+    const reflectedAt = Math.min(step, lastStepTouching(seed.length, position));
+    if (reflectedAt === 0) break; // the letter already sits inside the seed
 
     // In the appended block: offset 0 is the last letter of the copied slice,
     // which is letter 2*step - 2 of the previous word.
-    const offset = position - previousLength;
-    position = 2 * step - 2 - offset;
-    step -= 1;
+    const offset = position - wordLength(seed.length, reflectedAt - 1);
+    position = 2 * reflectedAt - 2 - offset;
+    step = reflectedAt - 1;
   }
 
   return seed[position];
@@ -182,8 +198,12 @@ export function part1(input: string): string {
   return generatePassword(parseWordPass(input));
 }
 
-/** Part 2 is unlocked as soon as part 1 is solved on adventofcode.com. */
-export function part2(_input: string): string {
-  throw new Error("part 2 is still locked");
+/** Part 2: the warden's protocol change shifts the password start by this much. */
+export const PART_TWO_SHIFT = 100_000_000_000_000;
+
+/** Part 2: the same password, read 100000000000000 letters further into the word. */
+export function part2(input: string): string {
+  const pass = parseWordPass(input);
+  return generatePassword({ ...pass, start: pass.start + PART_TWO_SHIFT });
 }
 

@@ -9,6 +9,8 @@ import {
   letterAt,
   parseWordPass,
   part1,
+  part2,
+  PART_TWO_SHIFT,
   stepsForLength,
   wordLength,
 } from "./solution.ts";
@@ -20,6 +22,11 @@ const DIAGRAM_WORD = "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeac
 
 test("part 1 of the example password is dceacbed", () => {
   assert.equal(part1(example), "dceacbed");
+});
+
+test("part 2 shifts the password start by 100000000000000 and reads edebcaac", () => {
+  assert.equal(PART_TWO_SHIFT, 100_000_000_000_000);
+  assert.equal(part2(example), "edebcaac");
 });
 
 test("the example parameters are parsed from their labelled lines", () => {
@@ -119,5 +126,28 @@ test("a huge password start is answered without building the word", () => {
   assert.match(password, /^[a-e]{8}$/);
   for (let offset = 0; offset < password.length; offset += 1) {
     assert.equal(password[offset], letterAt(seed, steps, start - 1 + offset));
+  }
+});
+
+/** Step-by-step index walk; the reference the accelerated letterAt is checked against. */
+function slowLetterAt(seedLength: number, steps: number, index: number): number {
+  let position = index;
+  for (let step = steps; step > 0; step -= 1) {
+    const previousLength = wordLength(seedLength, step - 1);
+    if (position >= previousLength) position = 2 * step - 2 - (position - previousLength);
+  }
+  return position;
+}
+
+test("letterAt agrees with a step-by-step walk at part 2 distances", () => {
+  const seed = "lighthouse";
+  const start = PART_TWO_SHIFT + 1622; // the example's 60 shifted into part 2 territory
+  const steps = stepsForLength(seed.length, start + 16);
+  assert.ok(steps > 10_000_000); // a literal walk really is out of reach for `extend`
+
+  for (const offset of [0, 7, 15]) {
+    const index = start - 1 + offset;
+    const expected = seed[slowLetterAt(seed.length, steps, index)];
+    assert.equal(letterAt(seed, steps, index), expected, `letter ${index}`);
   }
 });
