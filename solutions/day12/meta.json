@@ -4,9 +4,9 @@
   "url": "https://adventofcode.com/2026/day/12",
   "parts": {
     "1": {
-      "solved": false,
-      "answer": null,
-      "at": null
+      "solved": true,
+      "answer": "1024195337132224",
+      "at": "2026-12-21T23:11:46.548Z"
     },
     "2": {
       "solved": false,
