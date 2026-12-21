@@ -4,11 +4,16 @@ import { join } from "node:path";
 import test from "node:test";
 
 import {
+  broadcastInstructions,
+  broadcastPlan,
   minAssignmentCost,
   parseRegions,
   part1,
+  part2,
   regionInstructions,
+  robotAutomata,
   shelterDistances,
+  simulateBroadcast,
 } from "./solution.ts";
 
 const example = readFileSync(join(import.meta.dirname, "input.example.txt"), "utf8");
@@ -83,4 +88,92 @@ test("parsing tolerates CRLF and rejects malformed regions", () => {
   assert.throws(() => parseRegions("###\n#S#\n###"), /no robots/);
   assert.throws(() => parseRegions("###\n#@#\n###"), /no shelters/);
   assert.throws(() => parseRegions("   \n"), /no regions/);
+});
+
+/** `"row,col"` of every shelter, sorted so order never matters. */
+function shelterKeys(region: { shelters: { row: number; col: number }[] }): string[] {
+  return region.shelters.map((shelter) => `${shelter.row},${shelter.col}`).sort();
+}
+
+test("part 2 of the example is 21 * 16 * 34 = 11424", () => {
+  assert.equal(part2(example), "11424");
+});
+
+test("the example regions need 21, 16 and 34 broadcast instructions", () => {
+  const regions = parseRegions(example);
+  assert.deepEqual(
+    regions.map((region) => broadcastInstructions(region)),
+    [21, 16, 34],
+  );
+});
+
+test("every robot of the example reaches exactly one shelter", () => {
+  for (const region of parseRegions(example)) {
+    const automata = robotAutomata(region);
+    assert.equal(automata.length, region.robots.length);
+    for (const automaton of automata) {
+      assert.equal(automaton.shelters.length, 1);
+      assert.equal(automaton.shelterCellAt.filter((cell) => cell !== null).length, 1);
+    }
+  }
+});
+
+test("the documented example broadcasts park every robot in its own shelter", () => {
+  const regions = parseRegions(example);
+  const sequences = [
+    "RRRRDLLLLDDDDRRUURRDD",
+    "DDRRRRDDLLDRDRRR",
+    "RRRLDLLDDDDRRDDRRRRUULLLUURRRRDDDD",
+  ];
+  regions.forEach((region, index) => {
+    const finalCells = simulateBroadcast(region, sequences[index]).map(
+      (cell) => `${cell.row},${cell.col}`,
+    );
+    assert.equal(new Set(finalCells).size, region.robots.length);
+    assert.deepEqual([...finalCells].sort(), shelterKeys(region));
+  });
+});
+
+test("each example plan has its own steps and parks every robot", () => {
+  for (const region of parseRegions(example)) {
+    const plan = broadcastPlan(region);
+    assert.equal(plan.instructions.length, plan.steps);
+    const finalCells = simulateBroadcast(region, plan.instructions).map(
+      (cell) => `${cell.row},${cell.col}`,
+    );
+    assert.deepEqual([...finalCells].sort(), shelterKeys(region));
+  }
+});
+
+test("robots in different corridors share one broadcast", () => {
+  // The left robot needs two rights, the top-right robot needs three downs.
+  const region = parseRegions(
+    ["#######", "#@.S#@#", "#####.#", "#####.#", "#####S#", "#######"].join("\n"),
+  )[0];
+  const plan = broadcastPlan(region);
+  assert.equal(plan.steps, 5);
+  const finalCells = simulateBroadcast(region, plan.instructions).map(
+    (cell) => `${cell.row},${cell.col}`,
+  );
+  assert.deepEqual([...finalCells].sort(), shelterKeys(region));
+});
+
+test("a robot leaves a shelter again when the next instruction allows it", () => {
+  const region = parseRegions(["#######", "#@.S..#", "#######"].join("\n"))[0];
+  assert.equal(broadcastInstructions(region), 2);
+  assert.deepEqual(simulateBroadcast(region, "RR"), [{ row: 1, col: 3 }]);
+  assert.deepEqual(simulateBroadcast(region, "RRR"), [{ row: 1, col: 4 }]);
+  assert.throws(() => simulateBroadcast(region, "X"), /unknown broadcast instruction/);
+});
+
+test("a region whose robots need opposite horizontal walks has no broadcast solution", () => {
+  const region = parseRegions(["#########", "#@.S#S.@#", "#########"].join("\n"))[0];
+  // On their own both robots can reach a shelter, so part 1 is fine.
+  assert.equal(regionInstructions(region), 4);
+  assert.throws(() => broadcastPlan(region), /no broadcast sequence/);
+});
+
+test("a robot sealed away from every shelter is rejected", () => {
+  const region = parseRegions(["#######", "#@#.#S#", "#######"].join("\n"))[0];
+  assert.throws(() => broadcastPlan(region), /cannot reach any shelter/);
 });
