@@ -11,7 +11,10 @@ import { join } from "node:path";
 import { SOLUTIONS_DIR, dayDir, daySlug } from "../lib/aoc.ts";
 
 const ROOT = join(import.meta.dirname, "..");
-const LAST_DAY = 25;
+// Advent of Code 2026 is a twelve-day event: the calendar at
+// https://adventofcode.com/2026 lists days 1-12 with two stars each, so the
+// whole event is worth 24 stars.
+const LAST_DAY = 12;
 const MAX_STARS = LAST_DAY * 2;
 
 interface PartProgress {

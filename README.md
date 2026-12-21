@@ -1,9 +1,10 @@
-# Advent of Code 2026 — 50 ⭐
+# Advent of Code 2026 — 24 ⭐
 
 My solutions for [Advent of Code 2026](https://adventofcode.com/2026), one day at a time,
 plus a static star tracker published to GitHub Pages.
 
-**Goal: 50 stars — 25 days × 2 parts.**
+**Goal: 24 stars — 12 days × 2 parts.** (The 2026 calendar is a twelve-day event,
+worth 24 stars in total.)
 
 | what | where |
 | --- | --- |

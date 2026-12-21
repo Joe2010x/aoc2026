@@ -107,7 +107,7 @@ export default function App() {
         <h1 className="hero__title">
           {data ? data.stars : "–"}
           <span className="hero__slash">/</span>
-          <span className="hero__max">{data?.maxStars ?? 50}</span>
+          <span className="hero__max">{data?.maxStars ?? 24}</span>
           <span className="hero__unit">stars</span>
         </h1>
         <div className="bar" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
@@ -115,7 +115,7 @@ export default function App() {
         </div>
         <p className="hero__note">
           {data
-            ? `${data.solvedDays} of 25 days fully solved · ${percent}% of the way to a perfect December`
+            ? `${data.solvedDays} of ${data.days.length} days fully solved · ${percent}% of the way to a perfect December`
             : error
               ? `could not load progress.json: ${error}`
               : "loading progress.json…"}
