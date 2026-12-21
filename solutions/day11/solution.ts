@@ -95,7 +95,92 @@ export function part1(input: string): string {
   return runProgram(parseProgram(input), PI_ITEM).toString();
 }
 
-/** Part 2 is unlocked as soon as part 1 is solved on adventofcode.com. */
-export function part2(_input: string): string {
-  throw new Error("part 2 is still locked");
+/** A closed range of integer location IDs, `[low, high]`. */
+export type Interval = [bigint, bigint];
+
+/** Keep only the IDs between `low` and `high`; `null` leaves that side open. */
+function clipInterval([from, to]: Interval, low: bigint | null, high: bigint | null): Interval {
+  const clippedLow = low !== null && from < low ? low : from;
+  const clippedHigh = high !== null && to > high ? high : to;
+  return [clippedLow, clippedHigh];
+}
+
+/** Sort ranges and fuse any that overlap or touch, dropping empty ones. */
+function mergeIntervals(intervals: Interval[]): Interval[] {
+  const sorted = [...intervals].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const merged: Interval[] = [];
+
+  for (const [low, high] of sorted) {
+    if (low > high) continue;
+    const last = merged[merged.length - 1];
+    if (last !== undefined && low <= last[1] + 1n) {
+      if (high > last[1]) last[1] = high;
+      continue;
+    }
+    merged.push([low, high]);
+  }
+
+  return merged;
+}
+
+/**
+ * Undo one instruction: every location ID whose step lands in `intervals`.
+ *
+ * Without a guard both forms are one-to-one, so each range is just shifted or
+ * reflected. With a guard an output `y` has two candidate inputs: the guarded
+ * `y - value` (or `value - y`) and the untouched `y` itself. Both are kept
+ * whenever their guard allows them, which is how one output can come from a
+ * whole stretch of IDs.
+ */
+function inverseStep(instruction: Instruction, intervals: Interval[]): Interval[] {
+  const { kind, value, condition } = instruction;
+  const next: Interval[] = [];
+
+  for (const interval of intervals) {
+    const [low, high] = interval;
+    if (condition === null) {
+      next.push(kind === "add" ? [low - value, high - value] : [value - high, value - low]);
+      continue;
+    }
+
+    const less = condition.comparison === "less";
+    const limit = condition.value;
+    // Inputs that reach `interval` through the guarded branch.
+    const guarded: Interval = kind === "add" ? [low - value, high - value] : [value - high, value - low];
+    next.push(less ? clipInterval(guarded, null, limit - 1n) : clipInterval(guarded, limit + 1n, null));
+    // Inputs that reach `interval` untouched because their guard failed.
+    next.push(less ? clipInterval(interval, limit, null) : clipInterval(interval, null, limit));
+  }
+
+  return mergeIntervals(next);
+}
+
+/**
+ * Every integer location ID the software turns into `target`, as sorted
+ * disjoint ranges. The walk goes bottom-up: each step's preimages are found
+ * from the next step's, and a guard can at most double the range count.
+ */
+export function preimageIntervals(program: Instruction[], target: bigint): Interval[] {
+  let intervals: Interval[] = [[target, target]];
+
+  for (let index = program.length - 1; index >= 0; index -= 1) {
+    intervals = inverseStep(program[index], intervals);
+  }
+
+  return intervals;
+}
+
+/** How many integer location IDs the software turns into `target`. */
+export function countPreimages(program: Instruction[], target: bigint): bigint {
+  let count = 0n;
+  for (const [low, high] of preimageIntervals(program, target)) count += high - low + 1n;
+  return count;
+}
+
+/**
+ * Part 2: how many location IDs produce the item number of the hard copy of pi
+ * (2026). Returned as a string for consistency with the other big counts.
+ */
+export function part2(input: string): string {
+  return countPreimages(parseProgram(input), PI_ITEM).toString();
 }
